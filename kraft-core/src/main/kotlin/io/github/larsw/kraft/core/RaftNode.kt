@@ -511,7 +511,7 @@ class RaftNode<T>(
 
         // Find highest index replicated on majority
         for (n in (commitIndex.value + 1)..lastLogIndex.value) {
-            val index = LogIndex(n)
+            val index = LogIndex.of(n).getOrNull() ?: continue
             val replicationCount = 1 + matchIndex.values.count { it >= index }
 
             if (replicationCount >= config.majority()) {

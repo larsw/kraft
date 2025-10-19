@@ -1,6 +1,7 @@
 package io.github.larsw.kraft.core.storage
 
 import arrow.core.getOrElse
+import arrow.core.raise.either
 import io.github.larsw.kraft.spi.LogEntry
 import io.github.larsw.kraft.spi.LogIndex
 import io.github.larsw.kraft.spi.Term
@@ -18,62 +19,70 @@ class InMemoryLogStorageTest :
         }
 
         test("append should add entries to log") {
-            val storage = InMemoryLogStorage()
+            either {
+                val storage = InMemoryLogStorage()
 
-            val entry1 = LogEntry(Term(1), LogIndex(1), "command1".toByteArray())
-            val entry2 = LogEntry(Term(1), LogIndex(2), "command2".toByteArray())
+                val entry1 = LogEntry(Term.of(1).bind(), LogIndex.of(1).bind(), "command1".toByteArray())
+                val entry2 = LogEntry(Term.of(1).bind(), LogIndex.of(2).bind(), "command2".toByteArray())
 
-            storage.append(entry1).getOrElse { LogIndex.ZERO } shouldBe LogIndex(1)
-            storage.append(entry2).getOrElse { LogIndex.ZERO } shouldBe LogIndex(2)
+                storage.append(entry1).getOrElse { LogIndex.ZERO } shouldBe LogIndex.ONE
+                storage.append(entry2).getOrElse { LogIndex.ZERO } shouldBe LogIndex.of(2).bind()
 
-            storage.size().getOrElse { 0L } shouldBe 2L
-            storage.getLastIndex().getOrElse { LogIndex.ZERO } shouldBe LogIndex(2)
-            storage.getLastTerm().getOrElse { Term.ZERO } shouldBe Term(1)
+                storage.size().getOrElse { 0L } shouldBe 2L
+                storage.getLastIndex().getOrElse { LogIndex.ZERO } shouldBe LogIndex.of(2).bind()
+                storage.getLastTerm().getOrElse { Term.ZERO } shouldBe Term.of(1).bind()
+            }
         }
 
         test("getEntry should retrieve correct entry") {
-            val storage = InMemoryLogStorage()
+            either {
+                val storage = InMemoryLogStorage()
 
-            val entry = LogEntry(Term(1), LogIndex(1), "command".toByteArray())
-            storage.append(entry)
+                val entry = LogEntry(Term.of(1).bind(), LogIndex.of(1).bind(), "command".toByteArray())
+                storage.append(entry)
 
-            val retrieved = storage.getEntry(LogIndex(1)).getOrElse { arrow.core.None }
-            retrieved.isSome() shouldBe true
-            retrieved.getOrNull()!!.term shouldBe Term(1)
+                val retrieved = storage.getEntry(LogIndex.ONE).getOrElse { arrow.core.None }
+                retrieved.isSome() shouldBe true
+                retrieved.getOrNull()!!.term shouldBe Term.of(1).bind()
+            }
         }
 
         test("getEntries should retrieve range of entries") {
-            val storage = InMemoryLogStorage()
+            either {
+                val storage = InMemoryLogStorage()
 
-            val entries =
-                listOf(
-                    LogEntry(Term(1), LogIndex(1), "command1".toByteArray()),
-                    LogEntry(Term(1), LogIndex(2), "command2".toByteArray()),
-                    LogEntry(Term(2), LogIndex(3), "command3".toByteArray()),
-                )
+                val entries =
+                    listOf(
+                        LogEntry(Term.of(1).bind(), LogIndex.of(1).bind(), "command1".toByteArray()),
+                        LogEntry(Term.of(1).bind(), LogIndex.of(2).bind(), "command2".toByteArray()),
+                        LogEntry(Term.of(2).bind(), LogIndex.of(3).bind(), "command3".toByteArray()),
+                    )
 
-            storage.appendAll(entries)
+                storage.appendAll(entries)
 
-            val range = storage.getEntries(LogIndex(1), LogIndex(2)).getOrElse { emptyList() }
-            range.size shouldBe 2
-            range[0].index shouldBe LogIndex(1)
-            range[1].index shouldBe LogIndex(2)
+                val range = storage.getEntries(LogIndex.ONE, LogIndex.of(2).bind()).getOrElse { emptyList() }
+                range.size shouldBe 2
+                range[0].index shouldBe LogIndex.ONE
+                range[1].index shouldBe LogIndex.of(2).bind()
+            }
         }
 
         test("deleteFrom should remove entries from index") {
-            val storage = InMemoryLogStorage()
+            either {
+                val storage = InMemoryLogStorage()
 
-            val entries =
-                listOf(
-                    LogEntry(Term(1), LogIndex(1), "command1".toByteArray()),
-                    LogEntry(Term(1), LogIndex(2), "command2".toByteArray()),
-                    LogEntry(Term(2), LogIndex(3), "command3".toByteArray()),
-                )
+                val entries =
+                    listOf(
+                        LogEntry(Term.of(1).bind(), LogIndex.of(1).bind(), "command1".toByteArray()),
+                        LogEntry(Term.of(1).bind(), LogIndex.of(2).bind(), "command2".toByteArray()),
+                        LogEntry(Term.of(2).bind(), LogIndex.of(3).bind(), "command3".toByteArray()),
+                    )
 
-            storage.appendAll(entries)
-            storage.deleteFrom(LogIndex(2))
+                storage.appendAll(entries)
+                storage.deleteFrom(LogIndex.of(2).bind())
 
-            storage.size().getOrElse { 0L } shouldBe 1L
-            storage.getLastIndex().getOrElse { LogIndex.ZERO } shouldBe LogIndex(1)
+                storage.size().getOrElse { 0L } shouldBe 1L
+                storage.getLastIndex().getOrElse { LogIndex.ZERO } shouldBe LogIndex.ONE
+            }
         }
     })

@@ -1,0 +1,19 @@
+Implement type-safe builder DSL for RaftConfig
+
+- Added RaftConfigBuilder with DSL support for idiomatic Kotlin configuration
+- Implemented ClusterNodesBuilder for fluent cluster node configuration
+- Implemented ElectionTimeoutBuilder for timeout configuration
+- Added @RaftConfigDsl marker annotation to prevent DSL misuse
+- Maintained backward compatibility with RaftConfig.of() method
+- Added comprehensive tests for both DSL and legacy API
+- Fixed compilation errors in test files (InMemoryLogStorageTest, SimpleStateMachineTest)
+- Fixed RaftNode.kt to use LogIndex.of() factory method instead of private constructor
+- All tests use Arrow-KT Raise DSL with either {} and .bind()
+
+The new DSL provides excellent ergonomics with support for:
+- Fluent builder pattern with nested DSLs
+- Unary plus operator for adding cluster nodes
+- Default values for common configuration
+- Full validation with descriptive error types
+- Integration with Arrow-KT Either and Raise DSL
+
