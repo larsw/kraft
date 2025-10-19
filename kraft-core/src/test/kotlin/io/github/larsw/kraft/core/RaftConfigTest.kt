@@ -11,101 +11,113 @@ class RaftConfigTest :
     FunSpec({
         // Legacy API tests (backward compatibility)
         test("RaftConfig.of should validate cluster contains nodeId") {
-            val node1 = NodeId.of("node-1").getOrNull()!!
-            val node2 = NodeId.of("node-2").getOrNull()!!
-            val node3 = NodeId.of("node-3").getOrNull()!!
+            either {
+                val node1 = NodeId.of("node-1").bind()
+                val node2 = NodeId.of("node-2").bind()
+                val node3 = NodeId.of("node-3").bind()
 
-            val result =
-                RaftConfig.of(
-                    nodeId = node1,
-                    clusterNodes = setOf(node2, node3),
-                )
+                val result =
+                    RaftConfig.of(
+                        nodeId = node1,
+                        clusterNodes = setOf(node2, node3),
+                    )
 
-            result.isLeft() shouldBe true
-            result.leftOrNull().shouldBeInstanceOf<RaftConfigError.NodeNotInCluster>()
+                result.isLeft() shouldBe true
+                result.leftOrNull().shouldBeInstanceOf<RaftConfigError.NodeNotInCluster>()
+            }
         }
 
         test("RaftConfig.of should validate cluster size") {
-            val node1 = NodeId.of("node-1").getOrNull()!!
+            either {
+                val node1 = NodeId.of("node-1").bind()
 
-            val result =
-                RaftConfig.of(
-                    nodeId = node1,
-                    clusterNodes = emptySet(),
-                )
+                val result =
+                    RaftConfig.of(
+                        nodeId = node1,
+                        clusterNodes = emptySet(),
+                    )
 
-            result.isLeft() shouldBe true
-            result.leftOrNull().shouldBeInstanceOf<RaftConfigError.EmptyCluster>()
+                result.isLeft() shouldBe true
+                result.leftOrNull().shouldBeInstanceOf<RaftConfigError.EmptyCluster>()
+            }
         }
 
         test("RaftConfig.of should validate election timeout range") {
-            val node1 = NodeId.of("node-1").getOrNull()!!
+            either {
+                val node1 = NodeId.of("node-1").bind()
 
-            val result =
-                RaftConfig.of(
-                    nodeId = node1,
-                    clusterNodes = setOf(node1),
-                    electionTimeoutMin = 300.milliseconds,
-                    electionTimeoutMax = 150.milliseconds,
-                )
+                val result =
+                    RaftConfig.of(
+                        nodeId = node1,
+                        clusterNodes = setOf(node1),
+                        electionTimeoutMin = 300.milliseconds,
+                        electionTimeoutMax = 150.milliseconds,
+                    )
 
-            result.isLeft() shouldBe true
-            result.leftOrNull().shouldBeInstanceOf<RaftConfigError.InvalidElectionTimeout>()
+                result.isLeft() shouldBe true
+                result.leftOrNull().shouldBeInstanceOf<RaftConfigError.InvalidElectionTimeout>()
+            }
         }
 
         test("RaftConfig.of should validate heartbeat interval") {
-            val node1 = NodeId.of("node-1").getOrNull()!!
+            either {
+                val node1 = NodeId.of("node-1").bind()
 
-            val result =
-                RaftConfig.of(
-                    nodeId = node1,
-                    clusterNodes = setOf(node1),
-                    heartbeatInterval = 200.milliseconds,
-                    electionTimeoutMin = 150.milliseconds,
-                )
+                val result =
+                    RaftConfig.of(
+                        nodeId = node1,
+                        clusterNodes = setOf(node1),
+                        heartbeatInterval = 200.milliseconds,
+                        electionTimeoutMin = 150.milliseconds,
+                    )
 
-            result.isLeft() shouldBe true
-            result.leftOrNull().shouldBeInstanceOf<RaftConfigError.HeartbeatTooLarge>()
+                result.isLeft() shouldBe true
+                result.leftOrNull().shouldBeInstanceOf<RaftConfigError.HeartbeatTooLarge>()
+            }
         }
 
         test("otherNodes should return nodes excluding self") {
-            val node1 = NodeId.of("node-1").getOrNull()!!
-            val node2 = NodeId.of("node-2").getOrNull()!!
-            val node3 = NodeId.of("node-3").getOrNull()!!
+            either {
+                val node1 = NodeId.of("node-1").bind()
+                val node2 = NodeId.of("node-2").bind()
+                val node3 = NodeId.of("node-3").bind()
 
-            val config =
-                RaftConfig
-                    .of(
-                        nodeId = node1,
-                        clusterNodes = setOf(node1, node2, node3),
-                    ).getOrNull()!!
+                val config =
+                    RaftConfig
+                        .of(
+                            nodeId = node1,
+                            clusterNodes = setOf(node1, node2, node3),
+                        ).bind()
 
-            val others = config.otherNodes()
-            others shouldBe setOf(node2, node3)
+                val others = config.otherNodes()
+                others shouldBe setOf(node2, node3)
+            }
         }
 
         test("majority should calculate correctly") {
-            val node1 = NodeId.of("node-1").getOrNull()!!
-            val node2 = NodeId.of("node-2").getOrNull()!!
-            val node3 = NodeId.of("node-3").getOrNull()!!
-            val node4 = NodeId.of("node-4").getOrNull()!!
-            val node5 = NodeId.of("node-5").getOrNull()!!
+            either {
+                val node1 = NodeId.of("node-1").bind()
+                val node2 = NodeId.of("node-2").bind()
+                val node3 = NodeId.of("node-3").bind()
+                val node4 = NodeId.of("node-4").bind()
+                val node5 = NodeId.of("node-5").bind()
 
-            val config3 =
-                RaftConfig
-                    .of(
-                        nodeId = node1,
-                        clusterNodes = setOf(node1, node2, node3),
-                    ).getOrNull()!!
-            config3.majority() shouldBe 2
+                val config3 =
+                    RaftConfig
+                        .of(
+                            nodeId = node1,
+                            clusterNodes = setOf(node1, node2, node3),
+                        ).bind()
+                config3.majority() shouldBe 2
 
-            val config5 =
-                RaftConfig
-                    .of(
-                        nodeId = node1,
-                        clusterNodes = setOf(node1, node2, node3, node4, node5),
-                    ).getOrNull()!!
-            config5.majority() shouldBe 3
+                val config5 =
+                    RaftConfig
+                        .of(
+                            nodeId = node1,
+                            clusterNodes = setOf(node1, node2, node3, node4, node5),
+                        ).bind()
+                config5.majority() shouldBe 3
+            }
         }
 
         // New DSL tests
@@ -202,73 +214,83 @@ class RaftConfigTest :
         }
 
         test("RaftConfig.build DSL should validate missing nodeId") {
-            val result =
-                RaftConfig.build {
-                    clusterNodes {
-                        add(NodeId.of("node-1").getOrNull()!!)
+            either {
+                val result =
+                    RaftConfig.build {
+                        clusterNodes {
+                            add(NodeId.of("node-1").bind())
+                        }
                     }
-                }
 
-            result.isLeft() shouldBe true
-            result.leftOrNull().shouldBeInstanceOf<RaftConfigError.MissingNodeId>()
+                result.isLeft() shouldBe true
+                result.leftOrNull().shouldBeInstanceOf<RaftConfigError.MissingNodeId>()
+            }
         }
 
         test("RaftConfig.build DSL should validate nodeId in cluster") {
-            val result =
-                RaftConfig.build {
-                    nodeId = NodeId.of("node-1").getOrNull()!!
-                    clusterNodes {
-                        add(NodeId.of("node-2").getOrNull()!!)
+            either {
+                val result =
+                    RaftConfig.build {
+                        nodeId = NodeId.of("node-1").bind()
+                        clusterNodes {
+                            add(NodeId.of("node-2").bind())
+                        }
                     }
-                }
 
-            result.isLeft() shouldBe true
-            result.leftOrNull().shouldBeInstanceOf<RaftConfigError.NodeNotInCluster>()
+                result.isLeft() shouldBe true
+                result.leftOrNull().shouldBeInstanceOf<RaftConfigError.NodeNotInCluster>()
+            }
         }
 
         test("RaftConfig.build DSL should validate empty cluster") {
-            val result =
-                RaftConfig.build {
-                    nodeId = NodeId.of("node-1").getOrNull()!!
-                }
+            either {
+                val result =
+                    RaftConfig.build {
+                        nodeId = NodeId.of("node-1").bind()
+                    }
 
-            result.isLeft() shouldBe true
-            result.leftOrNull().shouldBeInstanceOf<RaftConfigError.EmptyCluster>()
+                result.isLeft() shouldBe true
+                result.leftOrNull().shouldBeInstanceOf<RaftConfigError.EmptyCluster>()
+            }
         }
 
         test("RaftConfig.build DSL should validate election timeout range") {
-            val result =
-                RaftConfig.build {
-                    nodeId = NodeId.of("node-1").getOrNull()!!
-                    clusterNodes {
-                        add(NodeId.of("node-1").getOrNull()!!)
+            either {
+                val result =
+                    RaftConfig.build {
+                        nodeId = NodeId.of("node-1").bind()
+                        clusterNodes {
+                            add(NodeId.of("node-1").bind())
+                        }
+                        electionTimeout {
+                            min = 300.milliseconds
+                            max = 150.milliseconds
+                        }
                     }
-                    electionTimeout {
-                        min = 300.milliseconds
-                        max = 150.milliseconds
-                    }
-                }
 
-            result.isLeft() shouldBe true
-            result.leftOrNull().shouldBeInstanceOf<RaftConfigError.InvalidElectionTimeout>()
+                result.isLeft() shouldBe true
+                result.leftOrNull().shouldBeInstanceOf<RaftConfigError.InvalidElectionTimeout>()
+            }
         }
 
         test("RaftConfig.build DSL should validate heartbeat interval") {
-            val result =
-                RaftConfig.build {
-                    nodeId = NodeId.of("node-1").getOrNull()!!
-                    clusterNodes {
-                        add(NodeId.of("node-1").getOrNull()!!)
+            either {
+                val result =
+                    RaftConfig.build {
+                        nodeId = NodeId.of("node-1").bind()
+                        clusterNodes {
+                            add(NodeId.of("node-1").bind())
+                        }
+                        heartbeatInterval = 200.milliseconds
+                        electionTimeout {
+                            min = 150.milliseconds
+                            max = 300.milliseconds
+                        }
                     }
-                    heartbeatInterval = 200.milliseconds
-                    electionTimeout {
-                        min = 150.milliseconds
-                        max = 300.milliseconds
-                    }
-                }
 
-            result.isLeft() shouldBe true
-            result.leftOrNull().shouldBeInstanceOf<RaftConfigError.HeartbeatTooLarge>()
+                result.isLeft() shouldBe true
+                result.leftOrNull().shouldBeInstanceOf<RaftConfigError.HeartbeatTooLarge>()
+            }
         }
 
         test("RaftConfig.build DSL should work with Arrow Raise DSL") {
@@ -286,6 +308,8 @@ class RaftConfigTest :
                 }
 
             result.isRight() shouldBe true
-            result.getOrNull()!!.clusterNodes.size shouldBe 3
+            either {
+                result.bind().clusterNodes.size shouldBe 3
+            }
         }
     })

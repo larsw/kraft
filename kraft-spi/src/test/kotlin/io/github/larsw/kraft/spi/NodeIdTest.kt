@@ -1,5 +1,6 @@
 package io.github.larsw.kraft.spi
 
+import arrow.core.raise.either
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -7,10 +8,12 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 class NodeIdTest :
     FunSpec({
         test("NodeId.of should accept valid strings") {
-            val result = NodeId.of("node-1")
-            result.isRight() shouldBe true
-            val nodeId = result.getOrNull()!!
-            nodeId.stringValue shouldBe "node-1"
+            either {
+                val result = NodeId.of("node-1")
+                result.isRight() shouldBe true
+                val nodeId = result.bind()
+                nodeId.stringValue shouldBe "node-1"
+            }
         }
 
         test("NodeId.of should reject blank strings") {
@@ -24,9 +27,11 @@ class NodeIdTest :
         }
 
         test("NodeIds with same value should be equal") {
-            val nodeId1 = NodeId.of("node-1").getOrNull()!!
-            val nodeId2 = NodeId.of("node-1").getOrNull()!!
+            either {
+                val nodeId1 = NodeId.of("node-1").bind()
+                val nodeId2 = NodeId.of("node-1").bind()
 
-            nodeId1 shouldBe nodeId2
+                nodeId1 shouldBe nodeId2
+            }
         }
     })

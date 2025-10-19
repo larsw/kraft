@@ -56,7 +56,7 @@ class LogIndexTest :
             checkAll(Arb.long(0..Long.MAX_VALUE)) { value ->
                 val result = LogIndex.of(value)
                 result.isRight() shouldBe true
-                result.getOrNull()?.value shouldBe value
+                result.map { it.value shouldBe value }
             }
         }
     })
