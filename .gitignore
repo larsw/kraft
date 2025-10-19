@@ -1,13 +1,49 @@
-**/target/
-!.mvn/wrapper/maven-wrapper.jar
-.kotlin
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
 
-### IntelliJ IDEA ###
+# IntelliJ IDEA
 .idea/
 *.iws
 *.iml
 *.ipr
+out/
 
-### VS Code ###
+# Eclipse
+.classpath
+.project
+.settings/
+bin/
+
+# VS Code
 .vscode/
+
+# Kotlin
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.swp
+*.swo
+*~
+.#*
 
