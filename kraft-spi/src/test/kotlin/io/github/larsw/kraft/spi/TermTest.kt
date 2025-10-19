@@ -20,7 +20,7 @@ class TermTest :
         test("Term.of should reject negative values") {
             val result = Term.of(-1)
             result.shouldBeLeft()
-            result.leftOrNull().shouldBeInstanceOf<TermError.NegativeValue>()
+            result.onLeft { it.shouldBeInstanceOf<TermError.NegativeValue>() }
         }
 
         test("Terms should be comparable") {
@@ -51,7 +51,7 @@ class TermTest :
             checkAll(Arb.long(0..Long.MAX_VALUE)) { value ->
                 val result = Term.of(value)
                 result.shouldBeRight()
-                result.map { it.value shouldBe value }
+                result.getOrNull()?.value shouldBe value
             }
         }
     })

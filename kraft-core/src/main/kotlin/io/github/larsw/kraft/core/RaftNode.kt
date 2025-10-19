@@ -341,11 +341,6 @@ class RaftNode<T>(
         currentLeader = config.nodeId.some()
 
         // Initialize leader state
-        val lastLogIndex =
-            scope.launch {
-                logStorage.getLastIndex().getOrNull() ?: LogIndex.ZERO
-            }
-
         for (node in config.otherNodes()) {
             nextIndex[node] = LogIndex.ONE // Will be updated after first heartbeat
             matchIndex[node] = LogIndex.ZERO
@@ -509,7 +504,7 @@ class RaftNode<T>(
 
         val lastLogIndex = logStorage.getLastIndex().getOrNull() ?: LogIndex.ZERO
 
-        // Find highest index replicated on majority
+        // Find the highest index replicated on majority
         for (n in (commitIndex.value + 1)..lastLogIndex.value) {
             val index = LogIndex.of(n).getOrNull() ?: continue
             val replicationCount = 1 + matchIndex.values.count { it >= index }

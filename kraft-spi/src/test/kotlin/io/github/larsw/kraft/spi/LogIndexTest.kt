@@ -24,7 +24,7 @@ class LogIndexTest :
         test("LogIndex.of should reject negative values") {
             val result = LogIndex.of(-1)
             result.shouldBeLeft()
-            result.leftOrNull().shouldBeInstanceOf<LogIndexError.NegativeValue>()
+            result.onLeft { it.shouldBeInstanceOf<LogIndexError.NegativeValue>() }
         }
 
         test("LogIndex should be comparable") {
@@ -58,7 +58,7 @@ class LogIndexTest :
             checkAll(Arb.long(0..Long.MAX_VALUE)) { value ->
                 val result = LogIndex.of(value)
                 result.shouldBeRight()
-                result.map { it.value shouldBe value }
+                result.getOrNull()?.value shouldBe value
             }
         }
     })

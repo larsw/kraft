@@ -4,6 +4,7 @@ import arrow.core.raise.either
 import io.github.larsw.kraft.spi.LogEntry
 import io.github.larsw.kraft.spi.LogIndex
 import io.github.larsw.kraft.spi.Term
+import io.kotest.assertions.arrow.core.shouldBeSome
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -43,9 +44,8 @@ class InMemoryLogStorageTest :
                 storage.append(entry)
 
                 val retrieved = storage.getEntry(LogIndex.ONE).bind()
-                retrieved.isSome() shouldBe true
-                val entryValue = retrieved.bind()
-                entryValue.term shouldBe Term.of(1).bind()
+                retrieved.shouldBeSome()
+                retrieved.getOrNull()!!.term shouldBe Term.of(1).bind()
             }
         }
 

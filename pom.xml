@@ -55,7 +55,7 @@
         <kotlin.maven.plugin.version>2.1.0</kotlin.maven.plugin.version>
         <maven.surefire.version>3.5.1</maven.surefire.version>
         <ktlint.maven.plugin.version>1.17.0</ktlint.maven.plugin.version>
-        <dokka.version>1.9.20</dokka.version>
+        <dokka.version>2.0.0</dokka.version>
     </properties>
 
     <distributionManagement>

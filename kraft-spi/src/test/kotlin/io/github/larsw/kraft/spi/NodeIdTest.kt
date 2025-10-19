@@ -10,22 +10,19 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 class NodeIdTest :
     FunSpec({
         test("NodeId.of should accept valid strings") {
-            either {
-                val result = NodeId.of("node-1")
-                result.shouldBeRight()
-                val nodeId = result.bind()
-                nodeId.stringValue shouldBe "node-1"
-            }
+            val result = NodeId.of("node-1")
+            result.shouldBeRight()
+            result.getOrNull()?.stringValue shouldBe "node-1"
         }
 
         test("NodeId.of should reject blank strings") {
             val result1 = NodeId.of("")
             result1.shouldBeLeft()
-            result1.leftOrNull().shouldBeInstanceOf<NodeIdError.BlankValue>()
+            result1.onLeft { it.shouldBeInstanceOf<NodeIdError.BlankValue>() }
 
             val result2 = NodeId.of("   ")
             result2.shouldBeLeft()
-            result2.leftOrNull().shouldBeInstanceOf<NodeIdError.BlankValue>()
+            result2.onLeft { it.shouldBeInstanceOf<NodeIdError.BlankValue>() }
         }
 
         test("NodeIds with same value should be equal") {

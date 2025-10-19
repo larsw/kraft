@@ -310,8 +310,6 @@ class RaftConfigTest :
                 }
 
             result.shouldBeRight()
-            either {
-                result.bind().clusterNodes.size shouldBe 3
-            }
+            result.getOrNull()?.clusterNodes?.size shouldBe 3
         }
     })
