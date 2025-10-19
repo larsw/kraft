@@ -1,5 +1,7 @@
 package io.github.larsw.kraft.spi
 
+import io.kotest.assertions.arrow.core.shouldBeLeft
+import io.kotest.assertions.arrow.core.shouldBeRight
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.comparables.shouldBeLessThan
@@ -17,7 +19,7 @@ class TermTest :
 
         test("Term.of should reject negative values") {
             val result = Term.of(-1)
-            result.isLeft() shouldBe true
+            result.shouldBeLeft()
             result.leftOrNull().shouldBeInstanceOf<TermError.NegativeValue>()
         }
 
@@ -48,7 +50,7 @@ class TermTest :
         test("Property: Term values should always be non-negative") {
             checkAll(Arb.long(0..Long.MAX_VALUE)) { value ->
                 val result = Term.of(value)
-                result.isRight() shouldBe true
+                result.shouldBeRight()
                 result.map { it.value shouldBe value }
             }
         }

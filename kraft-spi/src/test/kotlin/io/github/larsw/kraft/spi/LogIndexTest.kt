@@ -1,5 +1,7 @@
 package io.github.larsw.kraft.spi
 
+import io.kotest.assertions.arrow.core.shouldBeLeft
+import io.kotest.assertions.arrow.core.shouldBeRight
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.comparables.shouldBeLessThan
@@ -21,7 +23,7 @@ class LogIndexTest :
 
         test("LogIndex.of should reject negative values") {
             val result = LogIndex.of(-1)
-            result.isLeft() shouldBe true
+            result.shouldBeLeft()
             result.leftOrNull().shouldBeInstanceOf<LogIndexError.NegativeValue>()
         }
 
@@ -55,7 +57,7 @@ class LogIndexTest :
         test("Property: LogIndex values should always be non-negative") {
             checkAll(Arb.long(0..Long.MAX_VALUE)) { value ->
                 val result = LogIndex.of(value)
-                result.isRight() shouldBe true
+                result.shouldBeRight()
                 result.map { it.value shouldBe value }
             }
         }

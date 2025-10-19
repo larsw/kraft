@@ -1,6 +1,8 @@
 package io.github.larsw.kraft.spi
 
 import arrow.core.raise.either
+import io.kotest.assertions.arrow.core.shouldBeLeft
+import io.kotest.assertions.arrow.core.shouldBeRight
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -10,7 +12,7 @@ class NodeIdTest :
         test("NodeId.of should accept valid strings") {
             either {
                 val result = NodeId.of("node-1")
-                result.isRight() shouldBe true
+                result.shouldBeRight()
                 val nodeId = result.bind()
                 nodeId.stringValue shouldBe "node-1"
             }
@@ -18,11 +20,11 @@ class NodeIdTest :
 
         test("NodeId.of should reject blank strings") {
             val result1 = NodeId.of("")
-            result1.isLeft() shouldBe true
+            result1.shouldBeLeft()
             result1.leftOrNull().shouldBeInstanceOf<NodeIdError.BlankValue>()
 
             val result2 = NodeId.of("   ")
-            result2.isLeft() shouldBe true
+            result2.shouldBeLeft()
             result2.leftOrNull().shouldBeInstanceOf<NodeIdError.BlankValue>()
         }
 

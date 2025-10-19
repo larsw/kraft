@@ -2,6 +2,8 @@ package io.github.larsw.kraft.core
 
 import arrow.core.raise.either
 import io.github.larsw.kraft.spi.NodeId
+import io.kotest.assertions.arrow.core.shouldBeLeft
+import io.kotest.assertions.arrow.core.shouldBeRight
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -22,7 +24,7 @@ class RaftConfigTest :
                         clusterNodes = setOf(node2, node3),
                     )
 
-                result.isLeft() shouldBe true
+                result.shouldBeLeft()
                 result.leftOrNull().shouldBeInstanceOf<RaftConfigError.NodeNotInCluster>()
             }
         }
@@ -37,7 +39,7 @@ class RaftConfigTest :
                         clusterNodes = emptySet(),
                     )
 
-                result.isLeft() shouldBe true
+                result.shouldBeLeft()
                 result.leftOrNull().shouldBeInstanceOf<RaftConfigError.EmptyCluster>()
             }
         }
@@ -54,7 +56,7 @@ class RaftConfigTest :
                         electionTimeoutMax = 150.milliseconds,
                     )
 
-                result.isLeft() shouldBe true
+                result.shouldBeLeft()
                 result.leftOrNull().shouldBeInstanceOf<RaftConfigError.InvalidElectionTimeout>()
             }
         }
@@ -71,7 +73,7 @@ class RaftConfigTest :
                         electionTimeoutMin = 150.milliseconds,
                     )
 
-                result.isLeft() shouldBe true
+                result.shouldBeLeft()
                 result.leftOrNull().shouldBeInstanceOf<RaftConfigError.HeartbeatTooLarge>()
             }
         }
@@ -222,7 +224,7 @@ class RaftConfigTest :
                         }
                     }
 
-                result.isLeft() shouldBe true
+                result.shouldBeLeft()
                 result.leftOrNull().shouldBeInstanceOf<RaftConfigError.MissingNodeId>()
             }
         }
@@ -237,7 +239,7 @@ class RaftConfigTest :
                         }
                     }
 
-                result.isLeft() shouldBe true
+                result.shouldBeLeft()
                 result.leftOrNull().shouldBeInstanceOf<RaftConfigError.NodeNotInCluster>()
             }
         }
@@ -249,7 +251,7 @@ class RaftConfigTest :
                         nodeId = NodeId.of("node-1").bind()
                     }
 
-                result.isLeft() shouldBe true
+                result.shouldBeLeft()
                 result.leftOrNull().shouldBeInstanceOf<RaftConfigError.EmptyCluster>()
             }
         }
@@ -268,7 +270,7 @@ class RaftConfigTest :
                         }
                     }
 
-                result.isLeft() shouldBe true
+                result.shouldBeLeft()
                 result.leftOrNull().shouldBeInstanceOf<RaftConfigError.InvalidElectionTimeout>()
             }
         }
@@ -288,7 +290,7 @@ class RaftConfigTest :
                         }
                     }
 
-                result.isLeft() shouldBe true
+                result.shouldBeLeft()
                 result.leftOrNull().shouldBeInstanceOf<RaftConfigError.HeartbeatTooLarge>()
             }
         }
@@ -307,7 +309,7 @@ class RaftConfigTest :
                         }.bind()
                 }
 
-            result.isRight() shouldBe true
+            result.shouldBeRight()
             either {
                 result.bind().clusterNodes.size shouldBe 3
             }
