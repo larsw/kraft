@@ -125,8 +125,8 @@ class RaftConfigBuilder {
             val id = nodeId ?: raise(RaftConfigError.MissingNodeId)
             val nodes = clusterNodes.toSet()
 
-            ensure(nodes.contains(id)) { RaftConfigError.NodeNotInCluster }
             ensure(nodes.isNotEmpty()) { RaftConfigError.EmptyCluster }
+            ensure(nodes.contains(id)) { RaftConfigError.NodeNotInCluster }
             ensure(electionTimeoutMin < electionTimeoutMax) { RaftConfigError.InvalidElectionTimeout }
             ensure(heartbeatInterval < electionTimeoutMin) { RaftConfigError.HeartbeatTooLarge }
 
