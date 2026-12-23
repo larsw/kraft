@@ -17,26 +17,34 @@ import io.kotest.assertions.arrow.core.shouldNotBeLeft
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.delay
+import java.net.ServerSocket
 import kotlin.time.Duration.Companion.milliseconds
+
+/** Asks the OS for distinct free ports, since fixed ones may already be in use. */
+private fun freePorts(count: Int): List<Int> {
+    val sockets = List(count) { ServerSocket(0) }
+    return sockets.map { it.localPort }.also { sockets.forEach(ServerSocket::close) }
+}
 
 class GrpcRaftTransportTest :
     FunSpec({
         test("should send and receive RequestVote RPC") {
             val node1Id = NodeId.of("node-1").getOrNull()!!
             val node2Id = NodeId.of("node-2").getOrNull()!!
+            val (port1, port2) = freePorts(2)
 
             val node1Config =
                 GrpcTransportConfig(
                     nodeId = node1Id,
-                    port = 50051,
-                    peerAddresses = mapOf(node2Id to GrpcAddress("localhost", 50052)),
+                    port = port1,
+                    peerAddresses = mapOf(node2Id to GrpcAddress("localhost", port2)),
                 )
 
             val node2Config =
                 GrpcTransportConfig(
                     nodeId = node2Id,
-                    port = 50052,
-                    peerAddresses = mapOf(node1Id to GrpcAddress("localhost", 50051)),
+                    port = port2,
+                    peerAddresses = mapOf(node1Id to GrpcAddress("localhost", port1)),
                 )
 
             val transport1 = GrpcRaftTransport(node1Config)
@@ -82,19 +90,20 @@ class GrpcRaftTransportTest :
         test("should send and receive AppendEntries RPC") {
             val node1Id = NodeId.of("node-1").getOrNull()!!
             val node2Id = NodeId.of("node-2").getOrNull()!!
+            val (port1, port2) = freePorts(2)
 
             val node1Config =
                 GrpcTransportConfig(
                     nodeId = node1Id,
-                    port = 50053,
-                    peerAddresses = mapOf(node2Id to GrpcAddress("localhost", 50054)),
+                    port = port1,
+                    peerAddresses = mapOf(node2Id to GrpcAddress("localhost", port2)),
                 )
 
             val node2Config =
                 GrpcTransportConfig(
                     nodeId = node2Id,
-                    port = 50054,
-                    peerAddresses = mapOf(node1Id to GrpcAddress("localhost", 50053)),
+                    port = port2,
+                    peerAddresses = mapOf(node1Id to GrpcAddress("localhost", port1)),
                 )
 
             val transport1 = GrpcRaftTransport(node1Config)
@@ -151,19 +160,20 @@ class GrpcRaftTransportTest :
         test("should send heartbeat (empty AppendEntries)") {
             val node1Id = NodeId.of("node-1").getOrNull()!!
             val node2Id = NodeId.of("node-2").getOrNull()!!
+            val (port1, port2) = freePorts(2)
 
             val node1Config =
                 GrpcTransportConfig(
                     nodeId = node1Id,
-                    port = 50055,
-                    peerAddresses = mapOf(node2Id to GrpcAddress("localhost", 50056)),
+                    port = port1,
+                    peerAddresses = mapOf(node2Id to GrpcAddress("localhost", port2)),
                 )
 
             val node2Config =
                 GrpcTransportConfig(
                     nodeId = node2Id,
-                    port = 50056,
-                    peerAddresses = mapOf(node1Id to GrpcAddress("localhost", 50055)),
+                    port = port2,
+                    peerAddresses = mapOf(node1Id to GrpcAddress("localhost", port1)),
                 )
 
             val transport1 = GrpcRaftTransport(node1Config)
