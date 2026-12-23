@@ -54,6 +54,7 @@
         <!-- Plugin versions -->
         <kotlin.maven.plugin.version>2.5.0</kotlin.maven.plugin.version>
         <maven.surefire.version>3.7.0</maven.surefire.version>
+        <maven.versions.version>2.26.0</maven.versions.version>
         <ktlint.maven.plugin.version>3.7.1</ktlint.maven.plugin.version>
         <dokka.version>2.3.1</dokka.version>
     </properties>
@@ -70,6 +71,7 @@
         <module>kraft-bom</module>
         <module>kraft-spi</module>
         <module>kraft-core</module>
+        <module>kraft-transport-gprc</module>
     </modules>
 
     <dependencyManagement>
@@ -213,7 +215,16 @@
         </dependencies>
     </dependencyManagement>
 
+
     <build>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>versions-maven-plugin</artifactId>
+                <version>${maven.versions.version}</version>
+            </plugin>
+        </plugins>
+
         <pluginManagement>
             <plugins>
                 <plugin>

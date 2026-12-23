@@ -28,6 +28,11 @@
                 <artifactId>kraft-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
+            <dependency>
+                <groupId>io.github.larsw.kraft</groupId>
+                <artifactId>kraft-transport-gprc</artifactId>
+                <version>${project.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 </project>
