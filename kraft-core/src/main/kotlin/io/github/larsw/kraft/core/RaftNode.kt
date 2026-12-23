@@ -177,6 +177,7 @@ class RaftNode<T>(
                         // Leader handles the command
                         replicateCommand(command).bind()
                     }
+
                     else -> {
                         raise(RaftNodeError.NotLeader(currentLeader))
                     }

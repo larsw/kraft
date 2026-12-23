@@ -13,7 +13,9 @@ import arrow.core.raise.ensure
  * @property value The term number (must be non-negative)
  */
 @JvmInline
-value class Term private constructor(val value: Long) : Comparable<Term> {
+value class Term private constructor(
+    val value: Long,
+) : Comparable<Term> {
     override fun compareTo(other: Term): Int = value.compareTo(other.value)
 
     operator fun plus(increment: Long): Term = Term(value + increment)
@@ -23,10 +25,11 @@ value class Term private constructor(val value: Long) : Comparable<Term> {
     companion object {
         val ZERO = Term(0)
 
-        fun of(value: Long): Either<TermError, Term> = either {
-            ensure(value >= 0) { TermError.NegativeValue(value) }
-            Term(value)
-        }
+        fun of(value: Long): Either<TermError, Term> =
+            either {
+                ensure(value >= 0) { TermError.NegativeValue(value) }
+                Term(value)
+            }
     }
 }
 
@@ -34,7 +37,9 @@ value class Term private constructor(val value: Long) : Comparable<Term> {
  * Errors that can occur when creating a Term.
  */
 sealed class TermError : Error() {
-    data class NegativeValue(val value: Long) : TermError() {
+    data class NegativeValue(
+        val value: Long,
+    ) : TermError() {
         override val message: String = "Term must be non-negative, but was $value"
     }
 }

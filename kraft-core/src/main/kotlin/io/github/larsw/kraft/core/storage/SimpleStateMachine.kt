@@ -32,6 +32,7 @@ class SimpleStateMachine : StateMachine<Map<String, String>> {
                     state[parts[1]] = parts[2]
                     "OK".encodeToByteArray().right()
                 }
+
                 "GET" -> {
                     if (parts.size < 2) {
                         return@withLock "ERROR: GET requires key".encodeToByteArray().right()
@@ -39,6 +40,7 @@ class SimpleStateMachine : StateMachine<Map<String, String>> {
                     val value = state[parts[1]]
                     (value ?: "NULL").encodeToByteArray().right()
                 }
+
                 "DELETE" -> {
                     if (parts.size < 2) {
                         return@withLock "ERROR: DELETE requires key".encodeToByteArray().right()
@@ -46,7 +48,10 @@ class SimpleStateMachine : StateMachine<Map<String, String>> {
                     state.remove(parts[1])
                     "OK".encodeToByteArray().right()
                 }
-                else -> "ERROR: Unknown command".encodeToByteArray().right()
+
+                else -> {
+                    "ERROR: Unknown command".encodeToByteArray().right()
+                }
             }
         }
 
