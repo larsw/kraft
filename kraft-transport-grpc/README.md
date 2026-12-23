@@ -42,6 +42,26 @@ val config = GrpcTransportConfig(
 val transport = GrpcRaftTransport(config)
 ```
 
+### Creating a Transport with `RaftTransportFactory`
+
+`RaftTransportFactory` finds the transport on the classpath and configures it from system properties:
+
+| Property | Required | Example |
+|---|---|---|
+| `kraft.transport.grpc.node-id` | Yes | `node-1` |
+| `kraft.transport.grpc.port` | Yes | `50051` |
+| `kraft.transport.grpc.peers` | Yes, may be empty | `node-2=localhost:50052,node-3=localhost:50053` |
+| `kraft.transport.grpc.host` | No, defaults to `0.0.0.0` | `127.0.0.1` |
+
+Set them before creating the transport:
+
+```kotlin
+val transport = RaftTransportFactory().createTransport()
+```
+
+A missing or invalid property makes `createTransport()` throw a `ServiceConfigurationError`. The timeouts
+use their defaults; use `GrpcRaftTransport(config)` to change them.
+
 ### Registering Handlers
 
 Register handlers for incoming RPC requests:
@@ -140,6 +160,7 @@ This module depends on:
 The module includes comprehensive tests:
 
 - `ProtoMappersTest`: Tests conversion between Kraft types and Protocol Buffers
+- `GrpcTransportPropertiesTest`: Tests configuration from system properties and `RaftTransportFactory`
 - `GrpcRaftTransportTest`: Integration tests for end-to-end RPC communication
 
 Run tests with:

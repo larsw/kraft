@@ -8,12 +8,10 @@ import io.github.larsw.kraft.spi.rpc.AppendEntriesRequest
 import io.github.larsw.kraft.spi.rpc.AppendEntriesResponse
 import io.github.larsw.kraft.spi.rpc.RequestVoteRequest
 import io.github.larsw.kraft.spi.rpc.RequestVoteResponse
-import io.github.larsw.kraft.spi.transport.TransportError
 import io.github.larsw.kraft.transport.grpc.GrpcAddress
 import io.github.larsw.kraft.transport.grpc.GrpcRaftTransport
 import io.github.larsw.kraft.transport.grpc.GrpcTransportConfig
 import io.kotest.assertions.arrow.core.shouldBeRight
-import io.kotest.assertions.arrow.core.shouldNotBeLeft
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.delay
@@ -77,10 +75,9 @@ class GrpcRaftTransportTest :
 
                 val result = transport1.sendRequestVote(node2Id, request)
 
-                result.onRight { response ->
-                    response.term shouldBe Term.of(1).getOrNull()!!
-                    response.voteGranted shouldBe true
-                }
+                val response = result.shouldBeRight()
+                response.term shouldBe Term.of(1).getOrNull()!!
+                response.voteGranted shouldBe true
             } finally {
                 transport1.stop()
                 transport2.stop()
@@ -146,11 +143,10 @@ class GrpcRaftTransportTest :
 
                 val result = transport1.sendAppendEntries(node2Id, request)
 
-                result.onRight { response ->
-                    response.term shouldBe Term.of(1).getOrNull()!!
-                    response.success shouldBe true
-                    response.matchIndex shouldBe LogIndex.ONE
-                }
+                val response = result.shouldBeRight()
+                response.term shouldBe Term.of(1).getOrNull()!!
+                response.success shouldBe true
+                response.matchIndex shouldBe LogIndex.ONE
             } finally {
                 transport1.stop()
                 transport2.stop()
@@ -209,10 +205,9 @@ class GrpcRaftTransportTest :
 
                 val result = transport1.sendAppendEntries(node2Id, request)
 
-                result.onRight { response ->
-                    response.term shouldBe Term.of(1).getOrNull()!!
-                    response.success shouldBe true
-                }
+                val response = result.shouldBeRight()
+                response.term shouldBe Term.of(1).getOrNull()!!
+                response.success shouldBe true
             } finally {
                 transport1.stop()
                 transport2.stop()

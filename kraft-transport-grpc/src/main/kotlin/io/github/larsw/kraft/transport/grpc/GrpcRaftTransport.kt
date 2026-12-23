@@ -71,6 +71,17 @@ data class GrpcAddress(
 class GrpcRaftTransport(
     private val config: GrpcTransportConfig,
 ) : RaftTransport {
+    /**
+     * Creates a transport configured from the system properties in [GrpcTransportProperties].
+     *
+     * `ServiceLoader`, and therefore `RaftTransportFactory`, requires this constructor.
+     *
+     * @throws IllegalStateException if a property is missing or invalid
+     */
+    constructor() : this(
+        GrpcTransportProperties.load().getOrElse { throw IllegalStateException(it.message, it) },
+    )
+
     private val logger = LoggerFactory.getLogger(GrpcRaftTransport::class.java)
 
     private var server: Server? = null
