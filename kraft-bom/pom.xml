@@ -30,7 +30,7 @@
             </dependency>
             <dependency>
                 <groupId>io.github.larsw.kraft</groupId>
-                <artifactId>kraft-transport-gprc</artifactId>
+                <artifactId>kraft-transport-grpc</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>

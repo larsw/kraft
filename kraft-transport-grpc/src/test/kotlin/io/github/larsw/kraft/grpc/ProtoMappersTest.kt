@@ -8,8 +8,8 @@ import io.github.larsw.kraft.spi.rpc.AppendEntriesRequest
 import io.github.larsw.kraft.spi.rpc.AppendEntriesResponse
 import io.github.larsw.kraft.spi.rpc.RequestVoteRequest
 import io.github.larsw.kraft.spi.rpc.RequestVoteResponse
-import io.github.larsw.kraft.transport.gprc.toKraft
-import io.github.larsw.kraft.transport.gprc.toProto
+import io.github.larsw.kraft.transport.grpc.toKraft
+import io.github.larsw.kraft.transport.grpc.toProto
 import io.kotest.assertions.arrow.core.shouldBeRight
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe

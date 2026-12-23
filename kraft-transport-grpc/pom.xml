@@ -10,7 +10,7 @@
         <version>0.1.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>kraft-transport-gprc</artifactId>
+    <artifactId>kraft-transport-grpc</artifactId>
     <name>Kraft - gRPC Transport</name>
     <description>gRPC transport implementation for Kraft</description>
 

@@ -1,4 +1,4 @@
-package io.github.larsw.kraft.transport.gprc
+package io.github.larsw.kraft.transport.grpc
 
 import arrow.core.Either
 import arrow.core.getOrElse

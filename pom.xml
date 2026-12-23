@@ -71,7 +71,7 @@
         <module>kraft-bom</module>
         <module>kraft-spi</module>
         <module>kraft-core</module>
-        <module>kraft-transport-gprc</module>
+        <module>kraft-transport-grpc</module>
     </modules>
 
     <dependencyManagement>

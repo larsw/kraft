@@ -9,9 +9,9 @@ import io.github.larsw.kraft.spi.rpc.AppendEntriesResponse
 import io.github.larsw.kraft.spi.rpc.RequestVoteRequest
 import io.github.larsw.kraft.spi.rpc.RequestVoteResponse
 import io.github.larsw.kraft.spi.transport.TransportError
-import io.github.larsw.kraft.transport.gprc.GrpcAddress
-import io.github.larsw.kraft.transport.gprc.GrpcRaftTransport
-import io.github.larsw.kraft.transport.gprc.GrpcTransportConfig
+import io.github.larsw.kraft.transport.grpc.GrpcAddress
+import io.github.larsw.kraft.transport.grpc.GrpcRaftTransport
+import io.github.larsw.kraft.transport.grpc.GrpcTransportConfig
 import io.kotest.assertions.arrow.core.shouldBeRight
 import io.kotest.assertions.arrow.core.shouldNotBeLeft
 import io.kotest.core.spec.style.FunSpec
