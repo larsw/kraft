@@ -104,10 +104,6 @@
             <groupId>io.arrow-kt</groupId>
             <artifactId>arrow-fx-coroutines-jvm</artifactId>
         </dependency>
-        <dependency>
-            <groupId>io.arrow-kt</groupId>
-            <artifactId>arrow-resilience-jvm</artifactId>
-        </dependency>
 
         <!-- Coroutines -->
         <dependency>

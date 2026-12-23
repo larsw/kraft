@@ -56,7 +56,7 @@ sealed class RequestVoteError : Error() {
     /**
      * The request was rejected because the candidate's log is not up-to-date.
      */
-    object OutdatedLog : RequestVoteError() {
+    class OutdatedLog : RequestVoteError() {
         override val message: String = "Request rejected: candidate's log is not up-to-date"
     }
 }

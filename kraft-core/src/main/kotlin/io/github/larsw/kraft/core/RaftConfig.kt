@@ -122,13 +122,13 @@ class RaftConfigBuilder {
 
     internal fun build(): Either<RaftConfigError, RaftConfig> =
         either {
-            val id = nodeId ?: raise(RaftConfigError.MissingNodeId)
+            val id = nodeId ?: raise(RaftConfigError.MissingNodeId())
             val nodes = clusterNodes.toSet()
 
-            ensure(nodes.isNotEmpty()) { RaftConfigError.EmptyCluster }
-            ensure(nodes.contains(id)) { RaftConfigError.NodeNotInCluster }
-            ensure(electionTimeoutMin < electionTimeoutMax) { RaftConfigError.InvalidElectionTimeout }
-            ensure(heartbeatInterval < electionTimeoutMin) { RaftConfigError.HeartbeatTooLarge }
+            ensure(nodes.isNotEmpty()) { RaftConfigError.EmptyCluster() }
+            ensure(nodes.contains(id)) { RaftConfigError.NodeNotInCluster() }
+            ensure(electionTimeoutMin < electionTimeoutMax) { RaftConfigError.InvalidElectionTimeout() }
+            ensure(heartbeatInterval < electionTimeoutMin) { RaftConfigError.HeartbeatTooLarge() }
 
             RaftConfig(
                 id,
@@ -189,23 +189,23 @@ annotation class RaftConfigDsl
  * Errors that can occur when creating a RaftConfig.
  */
 sealed class RaftConfigError : Error() {
-    data object NodeNotInCluster : RaftConfigError() {
+    class NodeNotInCluster : RaftConfigError() {
         override val message: String = "The nodeId must be present in clusterNodes"
     }
 
-    data object EmptyCluster : RaftConfigError() {
+    class EmptyCluster : RaftConfigError() {
         override val message: String = "Cluster nodes cannot be empty"
     }
 
-    data object InvalidElectionTimeout : RaftConfigError() {
+    class InvalidElectionTimeout : RaftConfigError() {
         override val message: String = "Election timeout min must be less than max"
     }
 
-    data object HeartbeatTooLarge : RaftConfigError() {
+    class HeartbeatTooLarge : RaftConfigError() {
         override val message: String = "Heartbeat interval must be less than election timeout min"
     }
 
-    data object MissingNodeId : RaftConfigError() {
+    class MissingNodeId : RaftConfigError() {
         override val message: String = "nodeId must be specified"
     }
 }

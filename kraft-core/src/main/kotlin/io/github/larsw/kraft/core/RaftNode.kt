@@ -108,7 +108,7 @@ class RaftNode<T>(
     /**
      * Starts the Raft node.
      */
-    suspend fun start(): Either<RaftNodeError, Unit> =
+    suspend fun start(): Either<RaftNodeError, RaftNode<T>> =
         either {
             logger.info("Starting Raft node: ${config.nodeId}")
 
@@ -138,12 +138,14 @@ class RaftNode<T>(
             becomeFollower(currentTerm)
 
             logger.info("Raft node started: ${config.nodeId}")
+
+            this@RaftNode
         }
 
     /**
      * Stops the Raft node.
      */
-    suspend fun stop(): Either<RaftNodeError, Unit> =
+    suspend fun stop(): Either<RaftNodeError, RaftNode<T>> =
         either {
             logger.info("Stopping Raft node: ${config.nodeId}")
 
@@ -157,6 +159,8 @@ class RaftNode<T>(
                 }.bind()
 
             logger.info("Raft node stopped: ${config.nodeId}")
+
+            this@RaftNode
         }
 
     /**

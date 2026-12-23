@@ -16,25 +16,4 @@ data class LogEntry(
     val term: Term,
     val index: LogIndex,
     val command: ByteArray,
-) {
-    // Custom equals/hashCode for ByteArray since Kotlin data class doesn't handle it properly
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-
-        other as LogEntry
-
-        if (term != other.term) return false
-        if (index != other.index) return false
-        if (!command.contentEquals(other.command)) return false
-
-        return true
-    }
-
-    override fun hashCode(): Int {
-        var result = term.hashCode()
-        result = 31 * result + index.hashCode()
-        result = 31 * result + command.contentHashCode()
-        return result
-    }
-}
+)

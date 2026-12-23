@@ -16,7 +16,7 @@ value class NodeId private constructor(
     companion object {
         fun of(value: String): Either<NodeIdError, NodeId> =
             either {
-                ensure(value.isNotBlank()) { NodeIdError.BlankValue }
+                ensure(value.isNotBlank()) { NodeIdError.BlankValue() }
                 NodeId(value)
             }
     }
@@ -26,7 +26,7 @@ value class NodeId private constructor(
  * Errors that can occur when creating a NodeId.
  */
 sealed class NodeIdError : Error() {
-    object BlankValue : NodeIdError() {
+    class BlankValue : NodeIdError() {
         override val message: String = "NodeId value must not be blank"
     }
 }
