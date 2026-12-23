@@ -41,21 +41,21 @@
         <maven.compiler.target>21</maven.compiler.target>
 
         <!-- Dependency versions -->
-        <kotlin.version>2.1.0</kotlin.version>
-        <arrow.version>1.2.4</arrow.version>
-        <reactor.version>3.6.10</reactor.version>
-        <kotlinx.coroutines.version>1.9.0</kotlinx.coroutines.version>
-        <ktor.version>3.0.1</ktor.version>
-        <kotest.version>5.9.1</kotest.version>
-        <testcontainers.version>1.20.2</testcontainers.version>
-        <slf4j.version>2.0.16</slf4j.version>
-        <logback.version>1.5.11</logback.version>
+        <kotlin.version>2.5.0</kotlin.version>
+        <arrow.version>2.4.0</arrow.version>
+        <reactor.version>3.9.1</reactor.version>
+        <kotlinx.coroutines.version>1.11.0</kotlinx.coroutines.version>
+        <ktor.version>3.6.3</ktor.version>
+        <kotest.version>6.3.0</kotest.version>
+        <testcontainers.version>2.0.5</testcontainers.version>
+        <slf4j.version>2.0.20</slf4j.version>
+        <logback.version>1.6.10</logback.version>
 
         <!-- Plugin versions -->
-        <kotlin.maven.plugin.version>2.1.0</kotlin.maven.plugin.version>
-        <maven.surefire.version>3.5.1</maven.surefire.version>
-        <ktlint.maven.plugin.version>1.17.0</ktlint.maven.plugin.version>
-        <dokka.version>2.0.0</dokka.version>
+        <kotlin.maven.plugin.version>2.5.0</kotlin.maven.plugin.version>
+        <maven.surefire.version>3.7.0</maven.surefire.version>
+        <ktlint.maven.plugin.version>3.7.1</ktlint.maven.plugin.version>
+        <dokka.version>2.3.1</dokka.version>
     </properties>
 
     <distributionManagement>
@@ -106,18 +106,10 @@
             <!-- Arrow-KT -->
             <dependency>
                 <groupId>io.arrow-kt</groupId>
-                <artifactId>arrow-core</artifactId>
+                <artifactId>arrow-stack</artifactId>
                 <version>${arrow.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.arrow-kt</groupId>
-                <artifactId>arrow-fx-coroutines</artifactId>
-                <version>${arrow.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.arrow-kt</groupId>
-                <artifactId>arrow-resilience</artifactId>
-                <version>${arrow.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
 
             <!-- Reactor -->
@@ -195,15 +187,15 @@
                 <scope>test</scope>
             </dependency>
             <dependency>
-                <groupId>io.kotest.extensions</groupId>
-                <artifactId>kotest-assertions-arrow</artifactId>
-                <version>2.0.0</version>
+                <groupId>io.kotest</groupId>
+                <artifactId>kotest-assertions-arrow-jvm</artifactId>
+                <version>${kotest.version}</version>
                 <scope>test</scope>
             </dependency>
             <dependency>
-                <groupId>io.kotest.extensions</groupId>
-                <artifactId>kotest-extensions-testcontainers</artifactId>
-                <version>2.0.2</version>
+                <groupId>io.kotest</groupId>
+                <artifactId>kotest-extensions-testcontainers-jvm</artifactId>
+                <version>${kotest.version}</version>
                 <scope>test</scope>
             </dependency>
             <dependency>
@@ -215,7 +207,7 @@
             <dependency>
                 <groupId>io.mockk</groupId>
                 <artifactId>mockk-jvm</artifactId>
-                <version>1.13.13</version>
+                <version>1.14.13</version>
                 <scope>test</scope>
             </dependency>
         </dependencies>
