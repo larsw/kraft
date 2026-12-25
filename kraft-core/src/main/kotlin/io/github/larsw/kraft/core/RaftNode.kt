@@ -4,6 +4,7 @@ import arrow.core.Either
 import arrow.core.Option
 import arrow.core.none
 import arrow.core.raise.either
+import arrow.core.right
 import arrow.core.some
 import arrow.fx.coroutines.parMap
 import io.github.larsw.kraft.spi.LogIndex
@@ -17,6 +18,7 @@ import io.github.larsw.kraft.spi.rpc.RequestVoteResponse
 import io.github.larsw.kraft.spi.storage.LogStorage
 import io.github.larsw.kraft.spi.storage.StateMachine
 import io.github.larsw.kraft.spi.storage.StateStorage
+import io.github.larsw.kraft.spi.storage.StateStorageError
 import io.github.larsw.kraft.spi.transport.RaftTransport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -134,7 +136,7 @@ class RaftNode<T>(
                     RaftNodeError.TransportError("Failed to start transport: $error")
                 }.bind()
 
-            // Start as follower
+            // Start as follower. The term is unchanged, so the restored votedFor is kept.
             becomeFollower(currentTerm)
 
             logger.info("Raft node started: ${config.nodeId}")
@@ -208,7 +210,10 @@ class RaftNode<T>(
 
             // If request term is greater, update our term
             if (request.term > currentTerm) {
-                becomeFollower(request.term)
+                // If the new term cannot be made durable we must not take part in it
+                if (becomeFollower(request.term).isLeft()) {
+                    return@withLock RequestVoteResponse(currentTerm, voteGranted = false)
+                }
             }
 
             // Reply false if term < currentTerm
@@ -239,9 +244,11 @@ class RaftNode<T>(
                 return@withLock RequestVoteResponse(currentTerm, voteGranted = false)
             }
 
-            // Grant vote
+            // Grant vote: only after the vote is durable (a failed write means no vote is granted)
+            if (persistTermAndVote(currentTerm, request.candidateId.some()).isLeft()) {
+                return@withLock RequestVoteResponse(currentTerm, voteGranted = false)
+            }
             votedFor = request.candidateId.some()
-            stateStorage.updateVotedFor(votedFor)
 
             // Reset election timer since we granted a vote
             resetElectionTimer()
@@ -257,7 +264,9 @@ class RaftNode<T>(
 
             // If request term is greater, update our term
             if (request.term > currentTerm) {
-                becomeFollower(request.term)
+                if (becomeFollower(request.term).isLeft()) {
+                    return@withLock AppendEntriesResponse(currentTerm, success = false)
+                }
             }
 
             // Reply false if term < currentTerm
@@ -265,14 +274,14 @@ class RaftNode<T>(
                 return@withLock AppendEntriesResponse(currentTerm, success = false)
             }
 
-            // Valid leader for this term
-            currentLeader = request.leaderId.some()
-            resetElectionTimer()
-
-            // If we're a candidate, step down
+            // If we're a candidate, step down (same term, so the self-vote is kept)
             if (state is NodeState.Candidate) {
                 becomeFollower(request.term)
             }
+
+            // Valid leader for this term
+            currentLeader = request.leaderId.some()
+            resetElectionTimer()
 
             // Check log consistency
             if (request.prevLogIndex > LogIndex.ZERO) {
@@ -305,38 +314,62 @@ class RaftNode<T>(
         }
     }
 
-    private fun becomeFollower(term: Term) {
+    /**
+     * Persists term and vote to stable storage; callers must await this before replying to an RPC
+     * or sending a vote request.
+     */
+    private suspend fun persistTermAndVote(
+        term: Term,
+        vote: Option<NodeId>,
+    ): Either<StateStorageError, Unit> =
+        stateStorage.updateTermAndVote(term, vote).onLeft {
+            logger.error("Failed to persist term=$term votedFor=$vote: $it")
+        }
+
+    /**
+     * Steps down to follower. The vote is cleared (and persisted) only when [term] is newer than the
+     * current term. The in-memory step-down always happens; the result reports whether the new term
+     * could be persisted, and callers that reply to an RPC must not proceed on failure.
+     */
+    private suspend fun becomeFollower(term: Term): Either<StateStorageError, Unit> {
         logger.info("Becoming follower for term $term")
-        currentTerm = term
+        val newTerm = term > currentTerm
+        if (newTerm) {
+            currentTerm = term
+            votedFor = none()
+        }
         state = NodeState.Follower
-        votedFor = none()
         currentLeader = none()
 
-        scope.launch {
-            stateStorage.updateTermAndVote(term, none())
-        }
+        val persisted = if (newTerm) persistTermAndVote(term, none()) else Unit.right()
 
         heartbeatTimer?.cancel()
         resetElectionTimer()
+        return persisted
     }
 
-    private fun becomeCandidate() {
-        logger.info("Becoming candidate for term ${currentTerm.value + 1}")
-        currentTerm = currentTerm.inc()
+    private suspend fun becomeCandidate() {
+        val newTerm = currentTerm.inc()
+        logger.info("Becoming candidate for term ${newTerm.value}")
+
+        // The new term and self-vote must be durable before any RequestVote is sent.
+        // If that fails, stay as we are and retry at the next election timeout.
+        if (persistTermAndVote(newTerm, config.nodeId.some()).isLeft()) {
+            resetElectionTimer()
+            return
+        }
+
+        currentTerm = newTerm
         state = NodeState.Candidate
         votedFor = config.nodeId.some()
         currentLeader = none()
-
-        scope.launch {
-            stateStorage.updateTermAndVote(currentTerm, votedFor)
-        }
 
         heartbeatTimer?.cancel()
         resetElectionTimer()
 
         // Start election
         scope.launch {
-            startElection()
+            startElection(newTerm)
         }
     }
 
@@ -392,19 +425,19 @@ class RaftNode<T>(
             }
     }
 
-    private suspend fun startElection() {
+    private suspend fun startElection(electionTerm: Term) {
         val lastLogIndex = logStorage.getLastIndex().getOrNull() ?: LogIndex.ZERO
         val lastLogTerm = logStorage.getLastTerm().getOrNull() ?: Term.ZERO
 
         val request =
             RequestVoteRequest(
-                term = currentTerm,
+                term = electionTerm,
                 candidateId = config.nodeId,
                 lastLogIndex = lastLogIndex,
                 lastLogTerm = lastLogTerm,
             )
 
-        logger.info("Starting election for term $currentTerm")
+        logger.info("Starting election for term $electionTerm")
 
         // Vote for ourselves
         var votesReceived = 1
@@ -416,18 +449,21 @@ class RaftNode<T>(
             }
 
         mutex.withLock {
-            // Count votes
-            for (response in responses) {
-                response?.let {
-                    if (it.term > currentTerm) {
-                        becomeFollower(it.term)
-                        return@withLock
-                    }
-                    if (it.voteGranted) {
-                        votesReceived++
-                    }
-                }
+            // A newer term seen in any response always makes us step down
+            val newerTerm = responses.filterNotNull().map { it.term }.maxOrNull()
+            if (newerTerm != null && newerTerm > currentTerm) {
+                becomeFollower(newerTerm)
+                return@withLock
             }
+
+            // Ignore the responses if this election is stale (we moved on in the meantime)
+            if (state != NodeState.Candidate || currentTerm != electionTerm) {
+                logger.debug("Ignoring stale election results for term $electionTerm")
+                return@withLock
+            }
+
+            // Count votes granted for this election's term
+            votesReceived += responses.count { it != null && it.voteGranted && it.term == electionTerm }
 
             // Check if we won the election
             if (votesReceived >= config.majority()) {
